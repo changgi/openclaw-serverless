@@ -1,0 +1,37 @@
+###############################################
+# Serverless-OpenClaw 배포 설정 파일
+# 아래 값들을 실제 환경에 맞게 수정하세요
+###############################################
+
+# ─── AWS 계정 정보 ───
+# 실제 값으로 바꾸세요 (원본 세션의 계정 ID는 비공개로 대체)
+AWS_ACCOUNT_ID=123456789012
+AWS_REGION=ap-northeast-2
+AWS_PROFILE=default
+
+# ─── 프로젝트 경로 (백슬래시 사용) ───
+PROJECT_DIR=C:\serverless-openclaw
+
+# ─── Secrets Manager 시크릿 값 ───
+# OpenAI API 키
+OPENAI_API_KEY=sk-your-openai-api-key-here
+
+# Anthropic API 키
+ANTHROPIC_API_KEY=sk-ant-여기에_키를_입력하세요
+
+# Google AI (Gemini) API 키
+GOOGLE_AI_API_KEY=your-google-ai-key-here
+
+# Telegram Bot 토큰
+TELEGRAM_BOT_TOKEN=your-telegram-bot-token-here
+
+# Langfuse 시크릿 키 (선택사항, 없으면 비워두세요)
+LANGFUSE_SECRET_KEY=sk-lf-your-langfuse-key-here
+
+# ─── Docker 설정 ───
+# ARM64 이미지 빌드 (true/false)
+DOCKER_BUILD_ARM64=true
+
+# ─── 웹 UI 빌드 설정 ───
+# 웹 UI 빌드 및 배포 (true/false)
+BUILD_WEB_UI=true

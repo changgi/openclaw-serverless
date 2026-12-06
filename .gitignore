@@ -1,0 +1,12 @@
+# secrets — 실제 키를 채운 config.txt 는 커밋하지 마세요
+.env
+.env.*
+private/
+secrets/
+*.pem
+*.key
+cdk.out/
+node_modules/
+*.zip
+.DS_Store
+Thumbs.db
