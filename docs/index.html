@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serverless-OpenClaw — AWS 서버리스 AI 챗봇 14단계 원클릭 배포 키트</title>
+<meta name="description" content="OpenClaw(AI 챗봇)를 AWS 서버리스 스택(Lambda·DynamoDB·S3·Secrets Manager·CDK)으로 배포하는 Windows 스크립트. config.txt 한 장 + deploy.bat 14단계.">
+<meta name="author" content="송창기">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Serverless-OpenClaw — AWS 서버리스 AI 챗봇 14단계 원클릭 배포 키트">
+<meta property="og:description" content="OpenClaw(AI 챗봇)를 AWS 서버리스 스택(Lambda·DynamoDB·S3·Secrets Manager·CDK)으로 배포하는 Windows 스크립트. config.txt 한 장 + deploy.bat 14단계.">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#08090c">
+<link rel="icon" href="data:image/svg+xml,data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23f97316%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-family=%27monospace%27 font-size=%2730%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%230a0b0f%27%3EO%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#08090c; --bg2:#0d0f14; --fg:#eef1f6; --muted:#9aa3b2; --line:rgba(255,255,255,.09);
+  --card:rgba(255,255,255,.035); --card2:rgba(255,255,255,.06);
+  --accent:#8b7bff; --accent2:#55d6c2;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,"JetBrains Mono","Cascadia Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  --r:20px;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.65;
+  -webkit-font-smoothing:antialiased;word-break:keep-all;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(60vw 55vh at 12% -8%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 62%),
+    radial-gradient(50vw 50vh at 88% 4%, color-mix(in srgb, var(--accent2) 16%, transparent), transparent 60%),
+    radial-gradient(70vw 60vh at 50% 108%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%),
+    linear-gradient(180deg,#08090c 0%,#0a0c11 60%,#08090c 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(circle at 50% 0%,#000 30%,transparent 78%)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px) saturate(140%);
+  background:rgba(8,9,12,.62);border-bottom:1px solid var(--line)}
+.top .in{display:flex;align-items:center;justify-content:space-between;height:62px;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:14.5px}
+.brand .mk{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12px;font-weight:700;color:#0b0c10;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.brand small{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:4px;font-size:13.5px}
+.nav a{padding:8px 12px;border-radius:10px;color:var(--muted);transition:.18s}
+.nav a:hover{color:var(--fg);background:var(--card2)}
+.nav a.gh{color:var(--fg);border:1px solid var(--line);background:var(--card);font-weight:600}
+.nav a.gh:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+@media(max-width:760px){.nav a:not(.gh){display:none}}
+/* ---------- hero ---------- */
+.hero{padding:92px 0 40px;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px var(--accent2)}
+h1{font-size:clamp(38px,6.4vw,74px);line-height:1.03;letter-spacing:-.045em;margin:26px 0 0;font-weight:800}
+h1 .grad{background:linear-gradient(100deg,var(--accent) 5%,var(--accent2) 92%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+h1 em{font-style:normal;color:var(--muted);font-weight:700}
+.lede{font-size:clamp(15.5px,1.65vw,19px);color:#c3cad6;max-width:62ch;margin:22px 0 0;line-height:1.72}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:34px 0 0}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:12px;font-weight:650;font-size:14.5px;
+  border:1px solid var(--line);background:var(--card);transition:.2s;letter-spacing:-.01em}
+.btn:hover{transform:translateY(-1px);background:var(--card2);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.btn.primary{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent2) 65%,var(--accent)));
+  color:#0a0b0f;border:none;box-shadow:0 12px 34px -14px var(--accent)}
+.btn .ar{font-family:var(--mono);font-size:12px;opacity:.75}
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin:58px 0 0;
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--line)}
+.stat{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));padding:22px 22px 20px}
+.stat b{display:block;font-family:var(--mono);font-size:clamp(22px,2.4vw,30px);letter-spacing:-.03em;
+  font-weight:700;background:linear-gradient(160deg,#fff,#b9c3d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{display:block;margin-top:6px;font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+/* ---------- sections ---------- */
+section{padding:82px 0 0}
+.shead{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:34px}
+.snum{font-family:var(--mono);font-size:12px;color:var(--accent2);letter-spacing:.18em}
+h2{font-size:clamp(24px,2.9vw,34px);letter-spacing:-.035em;margin:0;font-weight:750;line-height:1.2}
+.shead p{margin:0;color:var(--muted);font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:26px 24px;background:var(--card);
+  transition:.22s;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:var(--r);pointer-events:none;
+  background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 55%);opacity:0;transition:.25s}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 38%,var(--line));background:var(--card2)}
+.card:hover::after{opacity:1}
+.card .ic{font-size:19px;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:16.5px;letter-spacing:-.02em;font-weight:700}
+.card p{margin:0;color:var(--muted);font-size:14px;line-height:1.68}
+.card .tag{display:inline-block;margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--accent2);
+  border:1px solid color-mix(in srgb,var(--accent2) 30%,transparent);border-radius:7px;padding:3px 8px}
+/* ---------- split / code ---------- */
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.028);overflow:hidden}
+.panel .ph{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.panel .ph b{color:var(--fg);font-weight:600;letter-spacing:.04em}
+.dots{display:flex;gap:5px;margin-right:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.14)}
+pre{margin:0;padding:20px 18px;overflow-x:auto;font-family:var(--mono);font-size:12.6px;line-height:1.75;color:#cfd7e3}
+pre .c{color:#6f7a8c}
+pre .k{color:var(--accent)}
+pre .s{color:var(--accent2)}
+table{width:100%;border-collapse:collapse;font-size:13.6px}
+th,td{text-align:left;padding:12px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tbody tr:last-child td{border-bottom:none}
+td:first-child{font-family:var(--mono);font-size:12.5px;color:var(--accent2);white-space:nowrap}
+td b{font-weight:650}
+tbody tr:hover{background:rgba(255,255,255,.028)}
+/* ---------- gallery ---------- */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.gal a{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b0d12;transition:.2s;display:block}
+.gal a:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.gal img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
+/* ---------- note ---------- */
+.note{margin:76px 0 0;border:1px solid var(--line);border-radius:var(--r);padding:26px 28px;
+  background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.015));display:grid;
+  grid-template-columns:auto 1fr;gap:20px;align-items:start}
+.note .shield{font-size:20px;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--accent2) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent2) 28%,transparent)}
+.note h3{margin:0 0 6px;font-size:15.5px;letter-spacing:-.02em}
+.note p{margin:0;color:var(--muted);font-size:13.8px;line-height:1.7}
+.note code{font-family:var(--mono);font-size:12.6px;color:var(--accent2)}
+/* ---------- footer ---------- */
+footer{margin:96px 0 0;border-top:1px solid var(--line);padding:38px 0 52px}
+.fin{display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.fin a:hover{color:var(--fg)}
+.fin .nx{display:flex;gap:18px;font-family:var(--mono);font-size:12px}
+.fin .nx a{color:var(--muted)}
+.reveal{opacity:0;transform:translateY(14px);animation:up .7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.d1{animation-delay:.06s}.d2{animation-delay:.13s}.d3{animation-delay:.2s}.d4{animation-delay:.28s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+:root{--accent:#f97316;--accent2:#38bdf8}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap in">
+  <a class="brand" href="https://changgi.archives.ai.kr"><span class="mk">O</span>송창기 <small>Archive</small></a>
+  <nav class="nav">
+    <a href="#features">기능</a><a href="#stack">구조</a><a href="#start">실행</a>
+    <a class="gh" href="https://github.com/changgi/openclaw-serverless">GitHub ↗</a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow reveal"><i></i>Claude 웹세션 아카이브 · 클라우드 배포 · 2026-12-06</span>
+    <h1 class="reveal d1">AWS 서버리스 챗봇을,<br><span class="grad">배치 파일 하나로</span>.</h1>
+    <p class="lede reveal d2">config.txt를 채우고 deploy.bat을 관리자 권한으로 실행하면 14단계가 이어집니다 — 사전 점검, Secrets Manager 등록, CDK·Docker 이미지 빌드·푸시, CloudFormation 스택 배포, 웹 UI S3 업로드, 그리고 접속 URL 출력까지.</p>
+    <div class="actions reveal d3"><a class="btn primary" href="https://github.com/changgi/openclaw-serverless">GitHub 저장소<span class="ar">↗</span></a><a class="btn " href="#start">14단계 보기<span class="ar">↗</span></a></div>
+    <div class="stats reveal d4"><div class="stat"><b>14</b><span>자동 단계</span></div><div class="stat"><b>ARM64</b><span>이미지 옵션</span></div><div class="stat"><b>ap-northeast-2</b><span>기본 리전</span></div><div class="stat"><b>1</b><span>설정 파일</span></div></div>
+  </section>
+
+  <section id="features">
+    <div class="shead"><span class="snum">01 / FEATURES</span><h2>스택 전체를 한 스크립트에</h2><p>Lambda · DynamoDB · S3 · Secrets Manager · CDK</p></div>
+    <div class="grid">      <article class="card"><div class="ic">🧭</div><h3>사전 점검</h3><p>Node 20+·AWS CLI·Docker·Git 존재와 config.txt 필수값을 먼저 검사.</p><span class="tag">1~3단계</span></article>
+      <article class="card"><div class="ic">🔐</div><h3>시크릿 등록</h3><p>LLM·텔레그램·Langfuse 키를 Secrets Manager에 넣고 코드에는 남기지 않음.</p><span class="tag">10~12단계</span></article>
+      <article class="card"><div class="ic">🐳</div><h3>이미지 빌드</h3><p>Docker 이미지를 ARM64 옵션으로 빌드해 ECR 로그인·푸시.</p><span class="tag">7~9단계</span></article>
+      <article class="card"><div class="ic">🏗️</div><h3>CDK 배포</h3><p>CloudFormation 스택으로 API·Lambda·DynamoDB·WebApp을 한 번에.</p><span class="tag">13단계</span></article>
+      <article class="card"><div class="ic">🌐</div><h3>웹 UI 게시</h3><p>웹 UI를 빌드해 S3에 업로드하고 CloudFront/웹 URL을 출력.</p><span class="tag">14단계</span></article>
+      <article class="card"><div class="ic">📝</div><h3>실패 방지 메모</h3><p>config.txt는 delims== 파싱 — 인라인 주석은 값에 섞이므로 윗줄에.</p><span class="tag">주의</span></article></div>
+  </section>
+
+  <section id="stack">
+    <div class="shead"><span class="snum">02 / STRUCTURE</span><h2>구조와 규모</h2></div>
+    <div class="split">
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>openclaw-serverless/</b></div>
+        <pre>openclaw-serverless/
+├── deploy.bat                 # 14단계 (Windows, 관리자)
+├── config.txt                 # 계정·리전·경로·시크릿 자리표시자
+├── README.md
+└── docs/
+    ├── README_ORIGINAL.md
+    ├── Serverless-OpenClaw-Windows-배포-매뉴얼.docx
+    └── carousel/              # 인스타 캐러셀 8장</pre>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>준비물</b></div>
+        <table><thead><tr><th>항목</th><th>조건</th></tr></thead><tbody><tr><td>Node.js</td><td>20+</td></tr><tr><td>AWS CLI</td><td>v2 · aws configure 완료</td></tr><tr><td>Docker Desktop</td><td>실행 중</td></tr><tr><td>Git</td><td>설치</td></tr><tr><td>권한</td><td>CDK 부트스트랩 · ECR·Lambda·CFN·S3·Secrets</td></tr><tr><td>리전</td><td>ap-northeast-2 (서울)</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="shead"><span class="snum">03 / GET STARTED</span><h2>채우고, 실행하고, 접속</h2><p>Windows · 관리자 권한</p></div>
+    <div class="split">
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>terminal</b></div>
+        <pre><span class="c"># 1) config.txt 채우기</span>
+AWS_ACCOUNT_ID=123456789012
+AWS_REGION=ap-northeast-2
+OPENAI_API_KEY=...
+
+<span class="c"># 2) 관리자 권한으로 실행 (Docker Desktop 실행 중)</span>
+<span class="k">$</span> deploy.bat
+
+<span class="c"># 3) 콘솔에 출력되는 웹 앱 URL 접속</span></pre>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>14단계</b></div>
+        <table><thead><tr><th>단계</th><th>내용</th></tr></thead><tbody><tr><td>1~3</td><td>도구 점검 · config 필수값 검증</td></tr><tr><td>4~6</td><td>CDK 부트스트랩 · 의존성 · 경로</td></tr><tr><td>7~9</td><td>Docker 빌드 → ECR 푸시</td></tr><tr><td>10~12</td><td>Secrets Manager 등록</td></tr><tr><td>13</td><td>CloudFormation 스택 배포</td></tr><tr><td>14</td><td>웹 UI 빌드 → S3 → URL 출력</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="gallery">
+    <div class="shead"><span class="snum">04 / GALLERY</span><h2>인스타그램 캐러셀 8장</h2><p>배포 키트 소개 카드 (1080×1080)</p></div>
+    <div class="gal"><a href="carousel/carousel-1-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-1-of-8.png" alt="Serverless-OpenClaw 카드 1" loading="lazy"></a><a href="carousel/carousel-2-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-2-of-8.png" alt="Serverless-OpenClaw 카드 2" loading="lazy"></a><a href="carousel/carousel-3-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-3-of-8.png" alt="Serverless-OpenClaw 카드 3" loading="lazy"></a><a href="carousel/carousel-4-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-4-of-8.png" alt="Serverless-OpenClaw 카드 4" loading="lazy"></a><a href="carousel/carousel-5-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-5-of-8.png" alt="Serverless-OpenClaw 카드 5" loading="lazy"></a><a href="carousel/carousel-6-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-6-of-8.png" alt="Serverless-OpenClaw 카드 6" loading="lazy"></a><a href="carousel/carousel-7-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-7-of-8.png" alt="Serverless-OpenClaw 카드 7" loading="lazy"></a><a href="carousel/carousel-8-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-8-of-8.png" alt="Serverless-OpenClaw 카드 8" loading="lazy"></a></div>
+  </section>
+
+
+  <div class="note">
+    <div class="shield">🔒</div>
+    <div>
+      <h3>공개 전 점검</h3>
+      <p>원본 세션에 있던 텔레그램 봇 토큰은 저장소에 넣지 않았고, AWS 계정 ID도 자리표시자로 대체했습니다. <code>config.txt</code>에 실제 키를 채운 뒤에는 커밋하지 마세요. <b>public</b> 저장소입니다.</p>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap fin">
+  <div>© 2026 송창기 · 국가기록원 공업연구사 · 기록관리 × AI</div>
+  <div class="nx">
+    <a href="https://changgi.archives.ai.kr">포트폴리오</a>
+    <a href="https://github.com/changgi/openclaw-serverless">저장소</a>
+    <a href="https://github.com/changgi/openclaw-serverless/blob/main/README.md">README</a>
+    <a href="https://github.com/changgi">GitHub</a>
+  </div>
+</div></footer>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # Serverless-OpenClaw — AWS 서버리스 AI 챗봇 배포 키트
 
+> 🔗 **쇼케이스 사이트**: https://openclaw-serverless.archives.ai.kr/ · 저장소는 **public** 입니다.
+
 OpenClaw(AI 챗봇)를 **AWS 서버리스 스택으로 원클릭 배포**하는 Windows 배포 스크립트입니다.
 `config.txt` 한 장을 채우고 `deploy.bat`을 관리자 권한으로 실행하면 **14단계**가 자동으로 진행됩니다
 (사전 점검 → Secrets Manager 등록 → CDK/Docker 이미지 빌드·푸시 → 스택 배포 → 웹 UI S3 업로드 → 출력 URL 확인).
@@ -12,7 +14,7 @@ OpenClaw(AI 챗봇)를 **AWS 서버리스 스택으로 원클릭 배포**하는 
 | 세션 URL | https://claude.ai/chat/5199f5f2-12d9-42ba-8da6-c11e5c510aba |
 | 산출물 | `deploy.bat`(14단계), `config.txt`, `README.md`, 배포 매뉴얼 DOCX, 인스타 캐러셀 8장(`docs/carousel/`) |
 | 아카이브 정리 | 2026-12-06 — **AWS 계정 ID·API 키 자리표시자로 대체**, 스캔 0건 |
-| 공개 범위 | **private** |
+| 공개 범위 | **public** |
 
 ## 구성
 
