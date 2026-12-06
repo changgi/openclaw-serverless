@@ -10,7 +10,7 @@ OpenClaw(AI 챗봇)를 **AWS 서버리스 스택으로 원클릭 배포**하는 
 |---|---|
 | 원본 | Claude 웹세션 「Serverless OpenClaw GitHub repository」 (2026-03-22, 32메시지, Opus 4.6) |
 | 세션 URL | https://claude.ai/chat/5199f5f2-12d9-42ba-8da6-c11e5c510aba |
-| 산출물 | `deploy.bat`(14단계), `config.txt`, `README.md`, 배포 매뉴얼 DOCX, 인스타 캐러셀 8장 + `carousel-prompt-guide.md`(별도 보관) |
+| 산출물 | `deploy.bat`(14단계), `config.txt`, `README.md`, 배포 매뉴얼 DOCX, 인스타 캐러셀 8장(`docs/carousel/`) |
 | 아카이브 정리 | 2026-12-06 — **AWS 계정 ID·API 키 자리표시자로 대체**, 스캔 0건 |
 | 공개 범위 | **private** |
 
@@ -20,8 +20,11 @@ OpenClaw(AI 챗봇)를 **AWS 서버리스 스택으로 원클릭 배포**하는 
 .
 ├── deploy.bat                    # 14단계 자동 배포 (Windows, 관리자 권한)
 ├── config.txt                    # 배포 설정 (계정·리전·경로·시크릿 값)
-├── README.md                     # 원본 사용 안내
-└── docs/Serverless-OpenClaw-Windows-배포-매뉴얼.docx   # 단계별 배포 매뉴얼
+├── README.md                     # 이 문서
+└── docs/
+    ├── README_ORIGINAL.md        # 원본 사용 안내
+    ├── Serverless-OpenClaw-Windows-배포-매뉴얼.docx   # 단계별 배포 매뉴얼
+    └── carousel/                 # 인스타그램 캐러셀 8장 (1080×1080)
 ```
 
 ## 사전 준비
@@ -72,5 +75,5 @@ BUILD_WEB_UI=true
 
 ## 참고
 
-- 원본 세션에는 인스타그램 캐러셀 8장(1080×1080)과 `carousel-prompt-guide.md`가 함께 있었습니다(SNS 홍보 세트, 별도 보관).
+- 인스타그램 캐러셀 8장(1080×1080)은 `docs/carousel/`에 포함했습니다. 같은 세션의 `carousel-prompt-guide.md`(사용자 첨부)는 내려받지 못해 원본 세션에만 있습니다.
 - 같은 시기 「OpenClaw AI 에이전트 프레임워크 구축」(2026-03-15) 세션은 EC2+pm2 기반이며 이 서버리스 키트와 별개입니다.
